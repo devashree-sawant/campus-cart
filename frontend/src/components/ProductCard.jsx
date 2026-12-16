@@ -24,8 +24,9 @@ export default function ProductCard({ item }) {
       ? item.images[0]
       : item.images?.[0]?.url || FALLBACK_PRODUCT_IMAGE;
 
-  const [imgSrc, setImgSrc] = useState(rawImage);
+  const [imgError, setImgError] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
+  const imgSrc = imgError ? FALLBACK_PRODUCT_IMAGE : rawImage;
 
   const sellerId = !isDemo ? item.seller?._id || item.seller : null;
   const sellerName = isDemo
@@ -54,8 +55,8 @@ export default function ProductCard({ item }) {
             loading="lazy"
             onLoad={() => setImgLoaded(true)}
             onError={() => {
-              if (imgSrc !== FALLBACK_PRODUCT_IMAGE) {
-                setImgSrc(FALLBACK_PRODUCT_IMAGE);
+              if (!imgError) {
+                setImgError(true);
               }
               setImgLoaded(true);
             }}

@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import {
+  Link,
+  NavLink,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
 import {
   Bell,
   Compass,
@@ -25,18 +31,49 @@ export default function Navbar() {
   const { wishlistIds, unreadNotificationsCount, showToast } =
     useMarketplace();
 
-  const [searchTerm, setSearchTerm] = useState('');
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [localSearch, setLocalSearch] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
 
-  const handleSearch = (e) => {
+  const isExplorePage = location.pathname === '/explore';
+  const searchValue = isExplorePage ? searchParams.get('q') || '' : localSearch;
+
+  const handleSearchInputChange = (value) => {
+    if (isExplorePage) {
+      const next = new URLSearchParams(searchParams);
+      if (value) {
+        next.set('q', value);
+      } else {
+        next.delete('q');
+      }
+      next.delete('page');
+      setSearchParams(next, { replace: true });
+    } else {
+      setLocalSearch(value);
+    }
+  };
+
+  const handleSearchSubmit = (e) => {
     e.preventDefault();
-    const trimmed = searchTerm.trim();
-    navigate(
-      trimmed
-        ? `/explore?q=${encodeURIComponent(trimmed)}`
-        : '/explore'
-    );
+    const trimmed = searchValue.trim();
+
+    if (isExplorePage) {
+      const next = new URLSearchParams(searchParams);
+      if (trimmed) {
+        next.set('q', trimmed);
+      } else {
+        next.delete('q');
+      }
+      next.delete('page');
+      setSearchParams(next, { replace: true });
+    } else {
+      navigate(
+        trimmed ? `/explore?q=${encodeURIComponent(trimmed)}` : '/explore'
+      );
+      setLocalSearch('');
+    }
     setMobileOpen(false);
   };
 
@@ -64,15 +101,25 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <form className="navbar-search" onSubmit={handleSearch}>
+        <form className="navbar-search" onSubmit={handleSearchSubmit}>
           <Search size={17} className="navbar-search-icon" />
           <input
             type="search"
             placeholder="Search books, cycles, calculators..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            value={searchValue}
+            onChange={(e) => handleSearchInputChange(e.target.value)}
             aria-label="Search marketplace"
           />
+          {searchValue && (
+            <button
+              type="button"
+              className="navbar-clear-btn"
+              onClick={() => handleSearchInputChange('')}
+              aria-label="Clear header search"
+            >
+              <X size={14} />
+            </button>
+          )}
           <button type="submit" className="navbar-search-btn">
             Search
           </button>
@@ -185,14 +232,25 @@ export default function Navbar() {
       {mobileOpen && (
         <div className="mobile-drawer">
           <div className="container mobile-drawer-inner">
-            <form className="mobile-search" onSubmit={handleSearch}>
+            <form className="mobile-search" onSubmit={handleSearchSubmit}>
               <Search size={17} />
               <input
                 type="search"
                 placeholder="Search campus listings..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                value={searchValue}
+                onChange={(e) => handleSearchInputChange(e.target.value)}
+                aria-label="Search marketplace mobile"
               />
+              {searchValue && (
+                <button
+                  type="button"
+                  className="navbar-clear-btn"
+                  onClick={() => handleSearchInputChange('')}
+                  aria-label="Clear mobile search"
+                >
+                  <X size={14} />
+                </button>
+              )}
               <button type="submit" className="btn btn-electric btn-sm">
                 Go
               </button>

@@ -3,6 +3,12 @@ import { AuthContext } from './authContext';
 import { authService, TOKEN_STORAGE_KEY, userService } from '../services/api';
 import { extractErrorMessage } from '../utils/constants';
 
+function normalizeUser(user) {
+  if (!user) return null;
+  const id = user.id || user._id;
+  return { ...user, id };
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [badges, setBadges] = useState([]);
@@ -23,10 +29,11 @@ export function AuthProvider({ children }) {
     setAuthLoading(true);
     try {
       const res = await authService.getCurrentUser();
-      setUser(res.data.user);
+      const normalized = normalizeUser(res.data.user);
+      setUser(normalized);
       setBadges(res.data.badges || []);
       setAuthError('');
-      return res.data.user;
+      return normalized;
     } catch (err) {
       if (err?.response?.status === 401 || err?.response?.status === 403) {
         localStorage.removeItem(TOKEN_STORAGE_KEY);
@@ -49,7 +56,7 @@ export function AuthProvider({ children }) {
       .getCurrentUser()
       .then((res) => {
         if (!active) return;
-        setUser(res.data.user);
+        setUser(normalizeUser(res.data.user));
         setBadges(res.data.badges || []);
         setAuthError('');
       })
@@ -77,8 +84,9 @@ export function AuthProvider({ children }) {
     if (res.data?.token) {
       localStorage.setItem(TOKEN_STORAGE_KEY, res.data.token);
     }
-    setUser(res.data.user);
-    return res.data;
+    const normalized = normalizeUser(res.data.user);
+    setUser(normalized);
+    return { ...res.data, user: normalized };
   }, []);
 
   const register = useCallback(async (payload) => {
@@ -87,14 +95,19 @@ export function AuthProvider({ children }) {
     if (res.data?.token) {
       localStorage.setItem(TOKEN_STORAGE_KEY, res.data.token);
     }
-    setUser(res.data.user);
-    return res.data;
+    const normalized = normalizeUser(res.data.user);
+    setUser(normalized);
+    return { ...res.data, user: normalized };
   }, []);
 
   const updateProfile = useCallback(async (updates) => {
     const res = await userService.updateMe(updates);
-    setUser((prev) => ({ ...(prev || {}), ...res.data.user }));
-    return res.data.user;
+    let updatedUser = null;
+    setUser((prev) => {
+      updatedUser = normalizeUser({ ...(prev || {}), ...res.data.user });
+      return updatedUser;
+    });
+    return updatedUser || normalizeUser(res.data.user);
   }, []);
 
   const logout = useCallback(() => {

@@ -1,9 +1,24 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, LogIn, Mail, ShieldCheck } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Eye,
+  EyeOff,
+  Lock,
+  LogIn,
+  Mail,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import { useMarketplace } from '../context/useMarketplace';
 import { extractErrorMessage } from '../utils/constants';
+
+const DEMO_CREDENTIALS = {
+  email: 'campuscart.demo@gmail.com',
+  password: 'CampusCart@Demo2026',
+};
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -18,24 +33,50 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [copiedField, setCopiedField] = useState('');
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const performLogin = async (loginEmail, loginPassword) => {
     setErrorMsg('');
-    if (!email.trim() || !password) {
-      setErrorMsg('Please enter both your college email and password.');
-      return;
-    }
-
     setSubmitting(true);
     try {
-      const data = await login({ email: email.trim(), password });
+      const data = await login({
+        email: loginEmail.trim(),
+        password: loginPassword,
+      });
       showToast(`Welcome back, ${data.user?.name || 'Student'}!`, 'success');
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setErrorMsg(extractErrorMessage(err, 'Login failed. Please try again.'));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!email.trim() || !password) {
+      setErrorMsg('Please enter both your college email and password.');
+      return;
+    }
+    await performLogin(email, password);
+  };
+
+  const handleDemoLogin = async () => {
+    setEmail(DEMO_CREDENTIALS.email);
+    setPassword(DEMO_CREDENTIALS.password);
+    await performLogin(DEMO_CREDENTIALS.email, DEMO_CREDENTIALS.password);
+  };
+
+  const copyCredential = async (field, value) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      showToast(`Demo ${field} copied`, 'success');
+      setTimeout(() => setCopiedField(''), 1800);
+    } catch {
+      setEmail(DEMO_CREDENTIALS.email);
+      setPassword(DEMO_CREDENTIALS.password);
+      showToast('Credentials filled into login form', 'info');
     }
   };
 
@@ -49,6 +90,73 @@ export default function LoginPage() {
           <h1>Student Login</h1>
           <p>Sign in with your verified college email address</p>
         </div>
+
+        <section className="demo-account-box" aria-label="Demo Account">
+          <div className="demo-account-header">
+            <Sparkles size={16} />
+            <strong>DEMO ACCOUNT (For Reviewers)</strong>
+          </div>
+          <p className="demo-account-note">
+            Test authenticated student features (listings, wishlist, profile,
+            dashboard) with this pre-seeded student account:
+          </p>
+
+          <div className="demo-cred-list">
+            <div className="demo-cred-row">
+              <div>
+                <span className="demo-cred-label">Email</span>
+                <code>{DEMO_CREDENTIALS.email}</code>
+              </div>
+              <button
+                type="button"
+                className="demo-copy-btn"
+                onClick={() => copyCredential('email', DEMO_CREDENTIALS.email)}
+                aria-label="Copy demo email"
+              >
+                {copiedField === 'email' ? (
+                  <Check size={14} />
+                ) : (
+                  <Copy size={14} />
+                )}
+                <span>{copiedField === 'email' ? 'Copied' : 'Copy'}</span>
+              </button>
+            </div>
+
+            <div className="demo-cred-row">
+              <div>
+                <span className="demo-cred-label">Password</span>
+                <code>{DEMO_CREDENTIALS.password}</code>
+              </div>
+              <button
+                type="button"
+                className="demo-copy-btn"
+                onClick={() =>
+                  copyCredential('password', DEMO_CREDENTIALS.password)
+                }
+                aria-label="Copy demo password"
+              >
+                {copiedField === 'password' ? (
+                  <Check size={14} />
+                ) : (
+                  <Copy size={14} />
+                )}
+                <span>{copiedField === 'password' ? 'Copied' : 'Copy'}</span>
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="btn btn-navy btn-block btn-sm"
+            onClick={handleDemoLogin}
+            disabled={submitting}
+          >
+            <LogIn size={16} />
+            <span>
+              {submitting ? 'Signing in...' : 'Sign In with Demo Account'}
+            </span>
+          </button>
+        </section>
 
         {errorMsg && (
           <div className="form-alert-error" role="alert">

@@ -44,7 +44,7 @@ function App() {
                   path="/sell"
                   element={
                     <ProtectedRoute>
-                      <SellItemPage />
+                      <SellItemPage key="create" />
                     </ProtectedRoute>
                   }
                 />
@@ -52,7 +52,7 @@ function App() {
                   path="/listings/:id/edit"
                   element={
                     <ProtectedRoute>
-                      <SellItemPage />
+                      <SellItemPage key="edit" />
                     </ProtectedRoute>
                   }
                 />

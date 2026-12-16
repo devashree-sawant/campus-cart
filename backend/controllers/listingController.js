@@ -74,7 +74,12 @@ export const getListings = asyncHandler(async (req, res) => {
   if (q && q.trim()) {
     const escaped = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const regex = new RegExp(escaped, 'i');
-    filter.$or = [{ title: regex }, { description: regex }, { location: regex }];
+    filter.$or = [
+      { title: regex },
+      { description: regex },
+      { category: regex },
+      { location: regex },
+    ];
   }
 
   const sortMap = {

@@ -32,16 +32,17 @@ const PRICE_PRESETS = [
 export default function ExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [query, setQuery] = useState(() => searchParams.get('q') || '');
-  const [selectedCategory, setSelectedCategory] = useState(
-    () => searchParams.get('category') || 'All'
-  );
+  // Single source of truth from URL query params so header search & Explore filters stay synced
+  const query = searchParams.get('q') || '';
+  const rawCategory = searchParams.get('category') || 'All';
+  const selectedCategory = CATEGORIES.includes(rawCategory) ? rawCategory : 'All';
+  const page = Math.max(1, Number(searchParams.get('page')) || 1);
+
   const [selectedCondition, setSelectedCondition] = useState('All');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [sortBy, setSortBy] = useState('newest');
   const [includeSold, setIncludeSold] = useState(false);
-  const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -94,40 +95,57 @@ export default function ExplorePage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchListings();
-    }, 200);
+    }, 180);
     return () => clearTimeout(timer);
   }, [fetchListings]);
 
+  const setPageInParams = (nextPage) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextPage <= 1) {
+      next.delete('page');
+    } else {
+      next.set('page', String(nextPage));
+    }
+    setSearchParams(next, { replace: true });
+  };
+
+  const handleQueryChange = (value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) {
+      next.set('q', value);
+    } else {
+      next.delete('q');
+    }
+    next.delete('page');
+    setSearchParams(next, { replace: true });
+  };
+
   const handleCategoryChange = (category) => {
-    setSelectedCategory(category);
-    setPage(1);
     const next = new URLSearchParams(searchParams);
     if (category === 'All') {
       next.delete('category');
     } else {
       next.set('category', category);
     }
+    next.delete('page');
     setSearchParams(next, { replace: true });
   };
 
   const resetFilters = () => {
-    setQuery('');
-    setSelectedCategory('All');
     setSelectedCondition('All');
     setMinPrice('');
     setMaxPrice('');
     setSortBy('newest');
     setIncludeSold(false);
-    setPage(1);
     setSearchParams({}, { replace: true });
   };
 
   const hasActiveFilters =
-    query ||
+    Boolean(query) ||
     selectedCategory !== 'All' ||
     selectedCondition !== 'All' ||
-    minPrice ||
-    maxPrice ||
+    Boolean(minPrice) ||
+    Boolean(maxPrice) ||
     includeSold;
 
   return (
@@ -159,22 +177,16 @@ export default function ExplorePage() {
           <Search size={18} />
           <input
             type="search"
-            placeholder="Search by item title, description, or campus spot..."
+            placeholder="Search by item title, description, or category..."
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
+            onChange={(e) => handleQueryChange(e.target.value)}
             aria-label="Filter listings"
           />
           {query && (
             <button
               type="button"
               className="clear-input-btn"
-              onClick={() => {
-                setQuery('');
-                setPage(1);
-              }}
+              onClick={() => handleQueryChange('')}
               aria-label="Clear search"
             >
               <X size={15} />
@@ -188,7 +200,7 @@ export default function ExplorePage() {
             value={sortBy}
             onChange={(e) => {
               setSortBy(e.target.value);
-              setPage(1);
+              setPageInParams(1);
             }}
             aria-label="Sort listings"
           >
@@ -261,7 +273,7 @@ export default function ExplorePage() {
                   }`}
                   onClick={() => {
                     setSelectedCondition(cond);
-                    setPage(1);
+                    setPageInParams(1);
                   }}
                 >
                   {cond}
@@ -280,7 +292,7 @@ export default function ExplorePage() {
                 value={minPrice}
                 onChange={(e) => {
                   setMinPrice(e.target.value);
-                  setPage(1);
+                  setPageInParams(1);
                 }}
                 aria-label="Minimum price"
               />
@@ -292,7 +304,7 @@ export default function ExplorePage() {
                 value={maxPrice}
                 onChange={(e) => {
                   setMaxPrice(e.target.value);
-                  setPage(1);
+                  setPageInParams(1);
                 }}
                 aria-label="Maximum price"
               />
@@ -309,7 +321,7 @@ export default function ExplorePage() {
                     onClick={() => {
                       setMinPrice(preset.min);
                       setMaxPrice(preset.max);
-                      setPage(1);
+                      setPageInParams(1);
                     }}
                   >
                     {preset.label}
@@ -326,7 +338,7 @@ export default function ExplorePage() {
                 checked={includeSold}
                 onChange={(e) => {
                   setIncludeSold(e.target.checked);
-                  setPage(1);
+                  setPageInParams(1);
                 }}
               />
               <span>Include sold listings</span>
@@ -378,7 +390,7 @@ export default function ExplorePage() {
                   <button
                     type="button"
                     className="btn btn-outline-navy btn-sm"
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    onClick={() => setPageInParams(Math.max(1, page - 1))}
                     disabled={page <= 1}
                   >
                     <ChevronLeft size={16} />
@@ -390,7 +402,9 @@ export default function ExplorePage() {
                   <button
                     type="button"
                     className="btn btn-outline-navy btn-sm"
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    onClick={() =>
+                      setPageInParams(Math.min(totalPages, page + 1))
+                    }
                     disabled={page >= totalPages}
                   >
                     <span>Next</span>

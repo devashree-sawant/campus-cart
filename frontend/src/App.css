@@ -2618,3 +2618,96 @@
   font-weight: 600;
   color: var(--text-secondary);
 }
+
+.navbar-clear-btn {
+  background: none;
+  border: none;
+  color: #cbd5e1;
+  display: grid;
+  place-items: center;
+  padding: 0.15rem;
+}
+
+.navbar-clear-btn:hover {
+  color: #ffffff;
+}
+
+/* Demo Account Box on Login Page */
+.demo-account-box {
+  background: var(--electric-50);
+  border: 1px solid var(--electric-100);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.demo-account-header {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--electric-600);
+  font-size: 0.84rem;
+}
+
+.demo-account-note {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.demo-cred-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.demo-cred-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.65rem;
+}
+
+.demo-cred-row > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.demo-cred-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.demo-cred-row code {
+  font-size: 0.82rem;
+  color: var(--navy-900);
+  word-break: break-all;
+}
+
+.demo-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-page);
+  color: var(--navy-900);
+  font-size: 0.76rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.demo-copy-btn:hover {
+  border-color: var(--electric-500);
+  color: var(--electric-600);
+}
