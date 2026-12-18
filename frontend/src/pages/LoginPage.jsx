@@ -94,12 +94,9 @@ export default function LoginPage() {
         <section className="demo-account-box" aria-label="Demo Account">
           <div className="demo-account-header">
             <Sparkles size={16} />
-            <strong>DEMO ACCOUNT (For Reviewers)</strong>
+            <strong>Demo Account</strong>
           </div>
-          <p className="demo-account-note">
-            Test authenticated student features (listings, wishlist, profile,
-            dashboard) with this pre-seeded student account:
-          </p>
+
 
           <div className="demo-cred-list">
             <div className="demo-cred-row">
@@ -145,17 +142,41 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-navy btn-block btn-sm"
-            onClick={handleDemoLogin}
-            disabled={submitting}
-          >
-            <LogIn size={16} />
-            <span>
-              {submitting ? 'Signing in...' : 'Sign In with Demo Account'}
-            </span>
-          </button>
+          <div className="demo-account-actions">
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() =>
+                copyCredential(
+                  'credentials',
+                  `Email: ${DEMO_CREDENTIALS.email}\nPassword: ${DEMO_CREDENTIALS.password}`
+                )
+              }
+            >
+              {copiedField === 'credentials' ? (
+                <Check size={15} />
+              ) : (
+                <Copy size={15} />
+              )}
+              <span>
+                {copiedField === 'credentials'
+                  ? 'Credentials Copied'
+                  : 'Copy Credentials'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-navy btn-sm"
+              onClick={handleDemoLogin}
+              disabled={submitting}
+            >
+              <LogIn size={16} />
+              <span>
+                {submitting ? 'Signing in...' : 'Sign In with Demo Account'}
+              </span>
+            </button>
+          </div>
         </section>
 
         {errorMsg && (
