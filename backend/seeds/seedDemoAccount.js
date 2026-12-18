@@ -14,7 +14,7 @@ const PEER_EMAIL = 'campuscart.peer@gmail.com';
 const PEER_PASSWORD = process.env.PEER_USER_PASSWORD || 'CampusCart@Peer2026';
 
 const DEMO_USER_PROFILE = {
-  name: 'Aarav Mehta',
+  name: 'Devashree Sawant',
   email: DEMO_EMAIL,
   password: DEMO_PASSWORD,
   role: 'student', // Explicitly non-admin student account
